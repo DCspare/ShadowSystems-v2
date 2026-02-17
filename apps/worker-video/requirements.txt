@@ -1,0 +1,15 @@
+# /apps/worker-video/requirements.txt
+
+# --- Telegram Core ---
+pyrogram==2.0.106
+tgcrypto==1.2.5
+
+# --- Database & Cache ---
+motor==3.3.2
+pymongo==4.6.3 # Pinned for compatibility
+dnspython==2.6.1
+redis==5.0.1
+
+# --- Utilities ---
+python-dotenv==1.0.1
+pydantic==2.6.1 # For shared schemas

@@ -1,0 +1,55 @@
+# ------------------------------------------------
+# SHADOW SYSTEMS: GLOBAL GITIGNORE
+# ------------------------------------------------
+
+# --- 🔒 SECRETS & KEYS (NEVER COMMIT THESE) ---
+.env
+.env.*
+
+# --- 🐳 DATA VOLUMES (PERSISTENT STORAGE) ---
+data/
+data/sessions/*
+!data/**/.keep
+config/workers/*.session
+config/workers/*.session-journal
+
+# --- 🐍 PYTHON (Backend) ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+
+# --- 🕸️ NEXT.JS (Frontend) ---
+apps/web/node_modules/
+apps/web/.next/
+node_modules/
+.next/
+out/
+build/
+dist/
+*.log
+
+# --- 🐹 GOLANG ---
+apps/stream-engine/stream-engine
+*.exe
+
+# --- 💻 IDE SETTINGS ---
+.vscode/
+.idea/
+*.swp
+
+# --- 🍪 SECURITY ---
+cookies.txt
+*cookie*.txt
+
+# --- Extras ---
+Ideas/ 
+temp
+temp.md
+StreamVault
+temp.txt 

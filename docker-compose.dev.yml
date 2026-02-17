@@ -1,0 +1,44 @@
+# docker-compose.dev.yml
+
+services:
+  # -------------------------
+  # THE BRAIN (Manager API)
+  # -------------------------
+  manager:
+    build: ./apps/manager
+    container_name: sv-manager-dev
+    restart: unless-stopped
+    ports:
+      - "8000:8000" # Expose manager's port for direct testing
+    env_file: .env
+    volumes:
+      # Mount the shared directory for common code
+      - ./apps/shared:/app/shared:ro
+      # Mount the manager's code for hot-reloading in dev
+      - ./apps/manager:/app
+      # Mount sessions folder for the manager's own pyrogram client
+      - ./data/sessions:/app/sessions
+    networks:
+      - sv-internal
+
+  # -------------------------
+  # THE MUSCLE (Video Worker)
+  # -------------------------
+  worker-video:
+    build: ./apps/worker-video
+    container_name: sv-worker-video-dev
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      # Mount the shared directory for common code
+      - ./apps/shared:/app/shared:ro
+      # Mount the worker's code for hot-reloading
+      - ./apps/worker-video:/app
+    depends_on:
+      - manager # Ensure manager starts before worker (optional but good practice)
+    networks:
+      - sv-internal
+
+networks:
+  sv-internal:
+    driver: bridge

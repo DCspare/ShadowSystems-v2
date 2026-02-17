@@ -1,0 +1,26 @@
+# /apps/manager/requirements.txt
+
+# --- Web Framework ---
+fastapi==0.109.2
+uvicorn==0.27.1
+
+# --- Telegram Core ---
+pyrogram==2.0.106
+tgcrypto==1.2.5
+
+# --- Database & Cache ---
+motor==3.3.2
+# Pinned to avoid breaking change with motor 3.3.2 
+pymongo==4.6.3
+dnspython==2.6.1
+redis==5.0.1
+
+# --- Auth & Security ---
+python-jose[cryptography]==3.3.0  # For generating/verifying Magic Link JWTs
+passlib[bcrypt]==1.7.4            # For hashing admin secrets
+
+# --- Utilities ---
+python-dotenv==1.0.1
+pydantic==2.6.1
+pydantic-settings==2.2.1          # For structured settings management
+uuid                              # For generating unique guest IDs
