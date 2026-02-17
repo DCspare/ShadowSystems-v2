@@ -57,6 +57,13 @@ We use a unified codebase to manage both V2 (StreamVault) and Lite (ReadVault). 
 │
 ├── apps/                           # MONOREPO APPS
 │   ├── shared/                     # Global shared Python modules (schemas, utilities)
+│   │   ├── __init__.py
+│   │   ├── config.py
+│   │   ├── database.py
+│   │   ├── redis_service.py
+│   │   ├── schemas.py
+│   │   └── utils.py
+│   │   
 │   ├── gateway/                    # The Nginx Load Balancer
 │   ├── manager/                    # The Brain (FastAPI + Manager Bot)
 │   │   ├── core/                   # Configs
