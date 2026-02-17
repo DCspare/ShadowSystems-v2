@@ -13,13 +13,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.types import ASGIApp
 
-# CORE dependencies
-from core.config import settings
-from services.database import db_service
-from services.redis_service import redis_service
-
-# This import tests our shared volume mount and defines new response models
-from shared.schemas import HealthCheck, GuestAuthResponse
+# CRITICAL UPDATE: Adjust all imports to reference the /apps/shared directory
+from shared.config import settings
+from shared.database import db_service
+from shared.redis_service import redis_service
+from shared.schemas import HealthCheck, GuestAuthResponse # This was already in shared
 
 # Ensure .env is loaded (Pydantic-Settings typically handles this, but explicit is fine)
 load_dotenv()
@@ -45,7 +43,7 @@ class GatekeeperMiddleware(BaseHTTPMiddleware):
 
         # 2. DEV MODE BYPASS (Write Operations for testing with curl without secrets for non-admin paths)
         if settings.MODE == "DEV":
-            if not path.startswith("/api/admin"):
+            if not path.startswith("/api/admin"): 
                  return await call_next(request)
 
         # 3. PUBLIC READ ACCESS (SEO / Guest Friendly - No secret needed for GET operations to non-admin paths)
@@ -91,12 +89,11 @@ app.add_middleware(
 )
 
 # --- ROUTES ---
-# Existing endpoints. No need to include_router if they're in the same file for now.
 
 @app.get("/api/health", response_model=HealthCheck)
 async def health_check_route(): 
     mongo_status = "disconnected"
-    if db_service.is_connected(): # Using the new helper method
+    if db_service.is_connected():
         mongo_status = "connected"
 
     redis_status = "disconnected"
@@ -105,7 +102,6 @@ async def health_check_route():
             redis_ping_successful = await redis_service.client.ping()
             if redis_ping_successful:
                 redis_status = "connected"
-            # Else, redis_status remains disconnected due to previous initialization
         except Exception as e:
             logger.warning(f"⚠️ Redis ping failed during health check: {e}")
             redis_status = "disconnected"
@@ -125,7 +121,7 @@ async def init_db_route(x_shadow_secret: str = Header(None)):
         )
     
     logger.info("Received request to initialize database indexes.")
-    if not db_service.is_connected(): # Check for connection
+    if not db_service.is_connected():
         return JSONResponse(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             content={"detail": "Database service is not available. Please try again later."}
@@ -142,7 +138,6 @@ async def register_guest_user(response: Response, x_shadow_secret: str = Header(
             content={"detail": "Unauthorized: Invalid X-Shadow-Secret"}
         )
 
-    # Ensure DB is connected before attempting operations
     if not db_service.is_connected():
         logger.error("Attempted guest registration with disconnected MongoDB.")
         return JSONResponse(
@@ -179,15 +174,14 @@ async def register_guest_user(response: Response, x_shadow_secret: str = Header(
 async def root():
     return {"message": "Shadow Manager API Level 2026 active. Go to /docs for API details."}
 
-# --- LIFECYCLE EVENTS (Remaining, uncomment and integrate bot_manager later) ---
+# --- LIFECYCLE EVENTS ---
 @app.on_event("startup")
 async def startup_event_app_wide():
     logger.info(f"Initializing Shadow Brain in {settings.MODE} mode...")
     
     await db_service.connect()
     await redis_service.connect()
-    # Ensure indexes are created AFTER connection (as part of connect lifecycle or separately)
-    # create_indexes should be safe to call multiple times, but relies on db_service being ready
+
     if db_service.is_connected():
         await db_service.create_indexes()
     else:

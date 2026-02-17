@@ -1,14 +1,17 @@
-# /apps/manager/services/redis_service.py
+# /apps/shared/redis_service.py
 
 import os
 from redis.asyncio import Redis
-from core.config import settings, get_masked_url # Import get_masked_url
+# Update imports to reference shared config and utils
+from shared.config import settings
+from shared.utils import get_masked_url
 from typing import Optional
 
 class RedisService:
     """
     Encapsulates Redis client operations and provides connection management.
     Ensures a single, robust connection for all Redis interactions.
+    Moved to /apps/shared for access by Manager, Workers, etc.
     """
     def __init__(self):
         self.client: Optional[Redis] = None
@@ -16,7 +19,6 @@ class RedisService:
     async def connect(self):
         """Establishes connection to Redis."""
         try:
-            # CRITICAL FIX: Use masked URL for logging (Security First)
             print(f"Connecting to Redis: {get_masked_url(settings.REDIS_URL)}")
             self.client = Redis.from_url(settings.REDIS_URL, decode_responses=True)
             if await self.client.ping():
@@ -34,5 +36,5 @@ class RedisService:
             await self.client.close()
             print("👋 Disconnected from Redis.")
 
-# Global instance
+# Global instance for easy import and reuse across services
 redis_service = RedisService()
